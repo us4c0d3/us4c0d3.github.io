@@ -55,7 +55,8 @@ html:not(.dark) .sun, .dark .moon { display: none; }
 time { color: var(--muted); font: 13px Hack, monospace; }
 h1,h2,h3 { line-height: 1.4; letter-spacing: -.045em; color: var(--ink); }
 h1 { text-wrap: balance; margin: 16px 0 12px; font-size: clamp(30px, 3.4vw, 44px); }
-.hero p, .archive p { color: var(--muted); margin: 0; font-size: 17px; }
+.hero h1 { margin-bottom: 0; }
+.archive p { color: var(--muted); margin: 0; font-size: 17px; }
 .columns { display: grid; grid-template-columns: minmax(0,1fr) 235px; gap: 70px; padding: 44px 0; }
 .prose { color: var(--body); font-size: 17px; line-height: 1.9; }
 .prose h2, .prose h1 { margin: 44px 0 14px; font-size: 26px; scroll-margin-top: 32px; }
@@ -95,7 +96,7 @@ footer { padding: 24px 0; border-top: 1px solid var(--rule); color: var(--muted)
   .brand img { width: 28px; height: 28px; }
   .hero { padding: 32px 0; }
   .hero img { display: none; }
-  .hero p, .prose { font-size: 16px; }
+  .prose { font-size: 16px; }
   .columns { padding: 30px 0; }
   .prose h2 { font-size: 22px; }
 }

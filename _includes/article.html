@@ -8,7 +8,6 @@
         {% if post.status == "deprecated" %}<span>이전 문서</span>{% endif %}
       </div>
       <h1>{{ post.title | escape }}</h1>
-      {% if post.description %}<p>{{ post.description | escape }}</p>{% endif %}
     </div>
     {% if post.image %}<img src="{{ post.image | relative_url }}" alt="" width="310" height="190">{% endif %}
   </header>
