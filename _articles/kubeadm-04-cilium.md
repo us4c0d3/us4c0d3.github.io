@@ -8,13 +8,13 @@ tags: [kubernetes, kubeadm, cilium, cni, taint, single-node]
 
 > 이 시리즈의 호스트명과 접속 주소는 예시 값이다. 명령을 실행할 때는 실습 환경에 맞게 바꿔야 한다.
 
-Cilium 1.20.5를 설치하고 Cilium, Operator, Envoy 구성요소의 정상 실행을 확인했다. 이어 통신 테스트를 실행했지만 테스트 Pod가 taint 때문에 배치되지 않아 준비 대기에서 시간 초과됐다. 단일 노드에서 Control Plane과 일반 워크로드를 함께 실행하는 실습이므로 control-plane의 NoSchedule taint를 제거했다. 이후 통신 테스트를 재실행해 79개 테스트(306 actions) 성공을 확인했다. 59개 테스트와 1개 시나리오는 생략됐다.
+Cilium 1.20.5를 설치하고 Cilium, Operator, Envoy 구성요소가 정상적으로 실행되는 것을 확인했다. 통신 테스트를 실행하자 taint 때문에 테스트 Pod가 배치되지 않았다. Pod가 준비되기를 기다리다 제한 시간이 지났다. 단일 노드에서 Control Plane과 일반 워크로드를 함께 실행하려고 control-plane의 NoSchedule taint를 제거했다. 통신 테스트를 다시 실행하니 79개 테스트(306 actions)가 모두 성공했다. 59개 테스트와 1개 시나리오는 생략됐다.
 
 ## 1. CNI 선택
 
 [3편](/posts/kubeadm-03-init/)에서는 Pod CIDR을 지정해 클러스터를 초기화했다. Flannel도 검토했지만 이번 실습에는 **Cilium**을 선택했다.
 
-[Cilium Quick Installation](https://docs.cilium.io/en/stable/gettingstarted/k8s-install-default/) 문서의 Create the Cluster 단계는 이미 완료된 상태였으므로 Install the Cilium CLI부터 진행했다. 이 기록 시점까지 Cilium 선택 이후의 추가 kubeadm reset 또는 재초기화 실행 결과는 기록에 남아 있지 않다.
+[Cilium Quick Installation](https://docs.cilium.io/en/stable/gettingstarted/k8s-install-default/) 문서의 Create the Cluster 단계는 이미 마쳤으므로 Install the Cilium CLI부터 진행했다. Cilium을 선택한 뒤 추가로 kubeadm reset을 실행하거나 재초기화한 결과는 이 글을 쓰는 시점까지 기록에 남아 있지 않다.
 
 ## 2. Cilium CLI 설치
 
@@ -30,7 +30,7 @@ sudo tar xzvfC cilium-linux-${CLI_ARCH}.tar.gz /usr/local/bin
 rm cilium-linux-${CLI_ARCH}.tar.gz{,.sha256sum}
 ```
 
-체크섬 검증 결과는 다음과 같았다.
+체크섬 검증을 통과했다.
 
 ```text
 cilium-linux-amd64.tar.gz: OK
@@ -52,7 +52,7 @@ Auto-detected kube-proxy has been installed
 
 기존 kube-proxy가 감지됐다. 위 출력만으로 실제 IPAM 모드나 kube-proxy replacement 설정을 확정하지 않았다.
 
-문서 예시에는 기존 unmanaged Pod를 재시작하는 로그가 있었지만, 해당 예시는 GKE 관련 구성요소를 포함했다. 실습 환경의 출력이 동일할 필요는 없으므로 실제 설치 상태를 조회했다.
+문서 예시에는 기존 unmanaged Pod를 재시작하는 로그가 있었지만 GKE 관련 구성요소도 포함돼 있었다. 실습 환경의 출력이 동일할 필요는 없으므로 실제 설치 상태를 조회했다.
 
 ## 4. 구성요소 상태 확인
 
@@ -70,7 +70,7 @@ cilium status --wait
 | Hubble Relay | disabled |
 | ClusterMesh | disabled |
 
-cilium, cilium-envoy, cilium-operator 컨테이너가 각각 Running 1개로 표시됐다. 이 단계에서 구성요소의 정상 실행을 확인했고, 실제 Pod 통신은 별도 테스트로 확인하기로 했다.
+cilium, cilium-envoy, cilium-operator 컨테이너가 각각 Running 1개로 표시됐다. 이 단계에서 각 구성요소가 정상적으로 실행 중임을 확인했다. 실제 Pod 통신은 따로 테스트하기로 했다.
 
 ## 5. 통신 테스트의 스케줄링 실패
 
@@ -86,7 +86,7 @@ Unschedulable: 0/1 nodes are available: 1 node(s) had untolerated taint(s).
 Preemption is not helpful for scheduling.
 ```
 
-테스트용 client Pod가 배치되지 못한 것으로, 이 실행은 실제 통신 검증 단계까지 진행하지 못했다. 로그의 monitor aggregation 안내와 Cilium이 없는 노드가 필요한 테스트 생략 안내는 별도로 출력됐으며, 이번 중단 사유는 Pod 스케줄링 실패였다.
+테스트용 client Pod 스케줄링에 실패해 실제 통신을 검증하기 전에 테스트가 중단됐다. 로그에는 monitor aggregation 관련 안내와 Cilium이 없는 노드가 필요한 테스트를 생략한다는 메시지도 따로 나왔다.
 
 ## 6. 단일 노드 실습을 위한 control-plane taint 제거
 
@@ -96,13 +96,13 @@ Preemption is not helpful for scheduling.
 node-role.kubernetes.io/control-plane:NoSchedule
 ```
 
-이 taint는 해당 taint에 대한 toleration이 없는 일반 Pod가 Control Plane 노드에 스케줄링되는 것을 막는다. 이번 실습은 VM 한 대에서 Control Plane과 워크로드를 함께 실행하므로, 다음 명령으로 이 taint를 제거했다.
+일반 Pod에 이 taint에 대한 toleration이 없으면 Control Plane 노드에 스케줄링되지 않는다. 이번 실습에서는 VM 한 대에서 Control Plane과 워크로드를 함께 실행하므로 다음 명령으로 이 taint를 제거했다.
 
 ```bash
 kubectl taint nodes lab-cp01 node-role.kubernetes.io/control-plane:NoSchedule-
 ```
 
-명령 마지막의 `-`가 지정한 taint 제거를 뜻한다. Control Plane 역할을 유지하면서 일반 Pod도 배치할 수 있도록 스케줄링 제한을 해제한 것이다. 단일 노드 실습이라는 목적에 맞춰 수행했다.
+명령 마지막의 `-`가 지정한 taint 제거를 뜻한다. 이번 단일 노드 실습에서는 Control Plane 역할을 유지하면서 일반 Pod도 배치할 수 있도록 스케줄링 제한을 해제했다.
 
 시간 초과 로그에는 거부된 taint의 키가 표시되지 않았다. 앞서 조회한 control-plane taint와 단일 노드 구성을 근거로 조치했다.
 
@@ -119,7 +119,7 @@ $ cilium connectivity test
 ✅ [cilium-test-1] All 79 tests (306 actions) successful, 59 tests skipped, 1 scenarios skipped.
 ```
 
-실행된 79개 테스트(306 actions)는 모두 성공했다. 생략된 59개 테스트와 1개 시나리오는 성공한 테스트와 구분한다. 로그에는 monitor aggregation에 따른 일부 flow 검증 생략과 Cilium이 없는 노드를 요구하는 테스트 생략 안내가 있으며, 생략된 전체 항목의 상세 목록은 포함되어 있지 않다.
+실행된 79개 테스트(306 actions)는 모두 성공했다. 생략된 59개 테스트와 1개 시나리오는 성공한 테스트와 구분한다. 로그에는 monitor aggregation 때문에 일부 flow 검증을 건너뛰고 Cilium이 없는 노드가 필요한 테스트도 생략한다는 안내가 있다. 생략한 항목의 전체 목록은 따로 나오지 않았다.
 
 ## 후속 확인
 

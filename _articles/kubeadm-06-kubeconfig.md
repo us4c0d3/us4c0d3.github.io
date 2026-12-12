@@ -8,7 +8,7 @@ tags: [kubernetes, kubeconfig, certificates, san, floating-ip, port-forward]
 
 > 이 시리즈의 호스트명과 접속 주소는 예시 값이다. 명령을 실행할 때는 실습 환경에 맞게 바꿔야 한다.
 
-[5편](/posts/kubeadm-05-nginx/)에서 VM 내부의 Pod·Service HTTP 접속을 확인했다. 이번에는 kubeconfig를 로컬 PC로 가져와 API 서버에 연결했다. 사설 IP 연결 시간 초과를 플로팅 IP(FIP) 사용으로 해결하고, FIP가 빠져 있던 API 서버 인증서의 SAN을 추가해 재발급했다. 최종적으로 로컬에서 `lab-cp01`의 `Ready` 상태를 조회하고, nginx Service를 대상으로 포트 포워딩한 뒤 `localhost:8080`에서 HTTP 200 응답을 확인했다.
+[5편](/posts/kubeadm-05-nginx/)에서 VM 내부의 Pod·Service HTTP 접속을 확인했다. 이번에는 kubeconfig를 로컬 PC로 가져와 API 서버에 연결했다. 사설 IP로 연결할 때 시간 초과가 발생해 플로팅 IP(FIP)로 바꿨다. TCP 연결은 됐지만 API 서버 인증서의 SAN에 FIP가 빠져 있어 FIP를 추가한 뒤 인증서를 재발급했다. 로컬에서 `lab-cp01`의 `Ready` 상태를 조회하고 nginx Service로 포트 포워딩한 뒤 `localhost:8080`에서 HTTP 200 응답을 확인했다.
 
 아래 예시에서 `lab-cp01`은 실습 VM의 SSH 별칭이자 노드 이름이다. 로컬에서는 별도 kubeconfig를 사용했다.
 
@@ -25,14 +25,14 @@ kubectl --kubeconfig ~/.kube/k8s-demo.yaml get nodes
 
 ## 2. 사설 IP 접속 시간 초과
 
-kubeconfig에는 VM의 사설 IP `192.0.2.10:6443`이 들어 있었다. 파일을 읽는 것은 성공했지만 해당 주소로의 TCP 연결이 시간 초과됐다.
+kubeconfig에는 VM의 사설 IP `192.0.2.10:6443`이 들어 있었다. kubectl이 파일을 읽는 데는 문제가 없었다. 해당 주소로 TCP 연결을 시도할 때 시간 초과가 발생했다.
 
 ```text
 kubectl --kubeconfig ~/.kube/k8s-demo.yaml get nodes
 Unable to connect to the server: dial tcp 192.0.2.10:6443: i/o timeout
 ```
 
-kubeconfig에는 실행 권한이 필요하지 않으며, 이 실패는 파일 실행 권한과 무관했다. SSH 키는 SSH 접속에 사용하고, kubectl은 kubeconfig에 들어 있는 클라이언트 인증서·키와 CA 정보를 사용한다.
+kubeconfig에는 실행 권한이 필요하지 않다. 이번 시간 초과도 파일 실행 권한과는 무관했다. SSH 키는 SSH 접속에 사용하고 kubectl은 kubeconfig에 들어 있는 클라이언트 인증서·키와 CA 정보를 사용한다.
 
 ## 3. 보안 그룹과 실제 접속 주소 확인
 
@@ -44,9 +44,9 @@ nc -zv -w 3 192.0.2.10 6443
 nc: connectx to 192.0.2.10 port 6443 (tcp) failed: Operation timed out
 ```
 
-확인 결과 SSH는 VM에 할당된 FIP로 접속하고 있었고, kubectl은 사설 IP를 사용하고 있었다.
+접속 주소를 확인해 보니 SSH는 VM에 할당된 FIP를, kubectl은 사설 IP를 사용하고 있었다.
 
-FIP에 대한 포트 검사 결과는 다음과 같았다.
+FIP로 같은 포트에 연결을 시도하니 성공했다.
 
 ```text
 nc -zv -w 3 203.0.113.10 6443
@@ -76,9 +76,9 @@ kubectl --kubeconfig ~/.kube/k8s-demo.yaml get nodes
 Unable to connect to the server: tls: failed to verify certificate: x509: certificate is valid for 10.96.0.1, 192.0.2.10, not 203.0.113.10
 ```
 
-이는 인증서 만료나 부재가 아니라 **접속 주소와 인증서 SAN의 불일치**였다. kubeconfig의 CA·사용자 인증 정보를 새로 발급하기보다, 기존 클러스터 CA를 유지하며 API 서버 인증서 SAN에 FIP를 추가하기로 했다. kubectl proxy나 SSH 터널을 사용한 결과는 이번 실습에 포함되지 않는다.
+이는 인증서 만료나 부재가 아니라 **접속 주소와 인증서 SAN의 불일치**였다. kubeconfig의 CA·사용자 인증 정보를 새로 발급하기보다 기존 클러스터 CA를 유지하며 API 서버 인증서 SAN에 FIP를 추가하기로 했다. kubectl proxy나 SSH 터널을 사용한 결과는 이번 실습에 포함되지 않는다.
 
-관련 공식 문서는 kubeadm 인증서 관리, APIServer의 certSANs 설정, apiserver 인증서 생성 명령이다. `kubeadm certs renew`는 기존 인증서의 SAN을 재사용하므로, 이번에는 수정한 설정을 사용해 인증서를 생성했다.[^certs][^config-api][^cert-phase]
+관련 공식 문서는 kubeadm 인증서 관리, APIServer의 certSANs 설정, apiserver 인증서 생성 명령이다. `kubeadm certs renew`는 기존 인증서의 SAN을 재사용하므로 이번에는 수정한 설정을 사용해 인증서를 생성했다.[^certs][^config-api][^cert-phase]
 
 ## 5. 기존 SAN 확인 및 설정 수정
 
@@ -92,7 +92,7 @@ X509v3 Subject Alternative Name:
     DNS:lab-cp01, DNS:kubernetes, DNS:kubernetes.default, DNS:kubernetes.default.svc, DNS:kubernetes.default.svc.cluster.local, IP Address:10.96.0.1, IP Address:192.0.2.10
 ```
 
-`kubeadm config print init-defaults`도 조회했다. 이 명령에서 출력하는 주소와 노드 이름은 기본 템플릿의 예시 값이다. `apiServer: {}`는 별도 추가 설정이 없다는 의미이며, 인증서의 기본 SAN은 노드 이름·advertise 주소·Service IP·DNS 도메인에서 생성된다.
+`kubeadm config print init-defaults`도 조회했다. 이 명령에서 출력하는 주소와 노드 이름은 기본 템플릿의 예시 값이다. `apiServer: {}`는 별도 설정이 없다는 뜻이다. 인증서의 기본 SAN은 노드 이름·advertise 주소·Service IP·DNS 도메인에서 생성된다.
 
 현재 클러스터에서 추출한 `kubeadm-cert-config.yaml`에 기존 SAN과 FIP를 넣었다. 아래는 예시 주소로 바꾼 설정이다. 실제 클러스터에 적용할 때는 기존 SAN과 네트워크 설정을 기준으로 수정한다.
 
@@ -138,7 +138,7 @@ ok
 
 ## 6. API 서버 인증서 백업 및 재발급
 
-기존 인증서·키가 있으면 kubeadm이 재사용하므로, 백업 디렉터리로 옮긴 뒤 생성했다. CA 인증서·키는 유지했다.
+kubeadm은 기존 인증서·키가 있으면 그대로 재사용한다. 그래서 기존 인증서·키를 백업 디렉터리로 옮긴 뒤 새로 생성했다. CA 인증서·키는 유지했다.
 
 ```text
 CERT_BACKUP="/etc/kubernetes/pki-backup-$(date +%Y%m%d-%H%M%S)"
@@ -167,7 +167,7 @@ NAME       STATUS   ROLES           AGE   VERSION
 lab-cp01   Ready    control-plane   25h   v1.37.3
 ```
 
-FIP를 server로 사용하는 로컬 kubeconfig에서 TLS 검증 우회 옵션 없이 조회에 성공했다. 최종 상태는 `Ready`다. 이후 API 서버를 직접 재시작했는지는 기록에 남아 있지 않다.
+로컬 kubeconfig의 server를 FIP로 설정한 뒤 TLS 검증 우회 옵션 없이 노드 조회에 성공했다. 최종 상태는 `Ready`다. 이후 API 서버를 직접 재시작했는지는 기록에 남아 있지 않다.
 
 ## 8. 로컬 포트 포워딩으로 nginx 접속
 
@@ -189,7 +189,7 @@ HTTP/1.1 200 OK
 
 HTML 제목은 `Welcome to nginx!`였다.
 
-`port-forward svc/nginx`는 Service가 선택하는 Pod를 찾아 API 서버를 통한 포트 포워딩 연결을 만든다. 로컬 PC에 ClusterIP 직접 접근 경로를 만든 것이 아니며, 이 명령이 실행되는 동안 로컬 8080 포트로 접근한다.
+`port-forward svc/nginx`는 Service가 선택하는 Pod를 찾아 API 서버를 통한 포트 포워딩 연결을 만든다. 로컬 PC에서 ClusterIP로 직접 접근하는 경로가 생기지는 않는다. 이 명령이 실행되는 동안 로컬 8080 포트로 접근한다.
 
 ## 완료 범위와 기록 한계
 

@@ -31,7 +31,7 @@ sudo nano /etc/hosts
 hostname
 ```
 
-`/etc/hosts`의 로컬 항목을 다음과 같이 맞췄다. `hostname` 출력으로 `lab-cp01`을 확인했다.
+`/etc/hosts`의 로컬 항목을 수정한 뒤 `hostname`을 실행하니 `lab-cp01`이 출력됐다.
 
 ```text
 127.0.0.1 localhost
@@ -59,6 +59,6 @@ swapon --show
 
 VM 네트워크 인터페이스의 주소는 `192.0.2.10/24`, 기본 게이트웨이는 `192.0.2.1`이었다. cloud-init이 작성한 Netplan의 DHCP 설정을 유지했다. `swapon --show` 출력이 비어 있었고 `free -h`의 Swap 합계도 0 B여서 별도의 비활성화 작업은 생략했다.
 
-이 단계에서는 재부팅 후 IP와 Swap 유지 여부까지 확인하지 않았다. 다음으로 [2편의 IPv4 포워딩과 containerd 설정](/posts/kubeadm-02-containerd/)을 진행했다.
+이 단계에서는 재부팅 후 IP와 Swap 유지 여부까지 확인하지 않았다. [2편](/posts/kubeadm-02-containerd/)에서는 IPv4 포워딩과 containerd를 설정했다.
 
 [시리즈 목록](/archive/#kubeadm) · [2편 →](/posts/kubeadm-02-containerd/)

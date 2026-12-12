@@ -36,9 +36,9 @@ net.ipv4.ip_forward = 1
 
 ## 2. containerd 설치 및 서비스 등록
 
-containerd는 컨테이너 이미지를 관리하고 컨테이너의 실행과 종료를 담당하는 런타임이다. 공식 릴리스의 Linux amd64 바이너리를 내려받아 `/usr/local`에 압축을 푸는 방식으로 설치했다. 확인한 버전은 **v2.4.3**이다.
+containerd는 컨테이너 이미지를 관리하고 컨테이너의 실행과 종료를 담당하는 런타임이다. 공식 릴리스의 Linux amd64 바이너리를 내려받아 `/usr/local`에 압축을 풀었다. 확인한 버전은 **v2.4.3**이다.
 
-설치 중 처음 받은 압축 파일에서 `unexpected end of file` 오류가 발생했다. 당시 다운로드 명령에는 리다이렉트를 따라가는 `-L` 옵션이 빠져 있었다. GitHub 릴리스의 실제 다운로드 주소로 이동하도록 `curl -fL`을 사용하는 방법으로 수정했다.
+설치 중 처음 받은 압축 파일에서 `unexpected end of file` 오류가 발생했다. 당시 다운로드 명령에는 리다이렉트를 따라가는 `-L` 옵션이 빠져 있었다. GitHub 릴리스의 실제 다운로드 주소로 이동하도록 명령을 `curl -fL`로 바꿨다.
 
 ```bash
 curl -fL --retry 3 \
@@ -60,15 +60,15 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now containerd
 ```
 
-처음에는 `sudo curl ... > 서비스파일` 형태로 실행해 `Permission denied`가 발생했다. `sudo`는 curl에 적용되고 `>`는 현재 사용자의 셸에서 처리되기 때문이다. 파일을 쓰는 부분에 관리자 권한이 적용되도록 `sudo tee`를 사용했다.
+처음에는 `sudo curl ... > 서비스파일` 형태로 실행해 `Permission denied`가 발생했다. `sudo`는 curl에 적용되고 `>`는 현재 사용자의 셸에서 처리되기 때문이다. `sudo tee`를 사용해 관리자 권한으로 파일을 썼다.
 
-`daemon-reload`는 systemd가 서비스 정의를 다시 읽게 하고, `enable --now`는 부팅 시 자동 시작 등록과 현재 서비스 시작을 함께 수행한다.
+`daemon-reload`를 실행하면 systemd가 서비스 정의를 다시 읽는다. `enable --now`는 부팅 시 서비스가 자동으로 시작되도록 등록하고 지금 바로 서비스를 시작한다.
 
 ## 3. runc 설치
 
 공식 가이드의 두 번째 단계에 따라 runc를 설치했다. runc는 containerd의 요청을 받아 실제 컨테이너 프로세스를 생성하는 저수준 런타임이다.
 
-가이드에서는 아키텍처에 맞는 바이너리를 내려받아 다음 방식으로 설치한다. 이 기록에는 설치 후 확인한 버전만 남아 있다.
+가이드에서는 아키텍처에 맞는 바이너리를 내려받아 아래 명령으로 설치한다. 이 기록에는 설치 후 확인한 버전만 남아 있다.
 
 ```bash
 sudo install -m 755 runc.amd64 /usr/local/sbin/runc
@@ -103,11 +103,11 @@ sudo systemctl is-active containerd
 
 ## 6. config.toml 생성과 systemd cgroup 설정
 
-기본 설치를 마친 뒤 Kubernetes 컨테이너 런타임 문서의 containerd 설정 항목으로 돌아왔다. 공식 바이너리 설치 후 기본 설정을 파일로 저장하고, Ubuntu의 systemd에 맞춰 런타임의 cgroup 관리 방식을 설정했다.
+기본 설치를 마친 뒤 Kubernetes 컨테이너 런타임 문서의 containerd 설정 항목으로 돌아왔다. 공식 바이너리 설치 후 기본 설정을 파일로 저장하고 Ubuntu의 systemd에 맞춰 런타임의 cgroup 관리 방식을 설정했다.
 
 처음 `sudo containerd config default > /etc/containerd/config.toml`을 실행했을 때 `Permission denied`가 발생했다. 앞서 서비스 파일을 저장할 때처럼, 리다이렉션을 처리하는 셸에 쓰기 권한이 없어서 `sudo tee`로 저장했다.
 
-실습에서는 먼저 `config.yaml`이라는 이름으로 저장한 뒤 `config.toml`로 이름을 수정했다. `containerd config default`의 출력 형식은 TOML이며, 최종 설정 파일 경로는 `/etc/containerd/config.toml`이다.
+실습에서는 먼저 `config.yaml`로 저장했다가 파일 이름을 `config.toml`로 바꿨다. `containerd config default`의 출력 형식은 TOML이며 최종 설정 파일 경로는 `/etc/containerd/config.toml`이다.
 
 ```bash
 sudo mkdir -p /etc/containerd/
@@ -118,14 +118,14 @@ sudo vi /etc/containerd/config.toml
 
 처음 생성할 때부터 `sudo tee /etc/containerd/config.toml`로 저장하면 이름 변경 과정은 생략할 수 있다.
 
-containerd 2.x의 runc 옵션에서 기존 `SystemdCgroup` 값을 다음과 같이 설정했다. 아래는 변경한 항목만 발췌한 것이다.
+containerd 2.x의 runc 옵션에서 `SystemdCgroup` 값을 `true`로 바꿨다. 변경한 항목만 발췌했다.
 
 ```toml
 [plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.runc.options]
   SystemdCgroup = true
 ```
 
-이 설정은 runc가 컨테이너의 cgroup을 systemd를 통해 관리하도록 한다. Ubuntu에서 OS 서비스를 관리하는 systemd에 컨테이너의 cgroup 관리 방식도 맞췄다. 이후 kubelet을 설치할 때도 런타임과 같은 드라이버를 사용하도록 확인할 예정이다.
+이렇게 설정하면 runc가 systemd를 통해 컨테이너의 cgroup을 관리한다. Ubuntu에서 OS 서비스를 관리하는 systemd에 컨테이너의 cgroup 관리 방식도 맞췄다. 이후 kubelet을 설치할 때도 런타임과 같은 드라이버를 사용하도록 확인할 예정이다.
 
 ## 7. 재시작 및 실행 상태 확인
 

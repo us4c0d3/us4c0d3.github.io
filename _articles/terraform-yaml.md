@@ -10,7 +10,7 @@ image: /assets/infra.svg
 
 ## YAML 설정 파일 작성하기
 
-먼저 `main.tf`와 같은 디렉터리에 `config.yaml`을 만듭니다. 개발 환경과 운영 환경에서 서로 다른 인스턴스 유형과 개수를 사용하도록 설정합니다.
+먼저 `main.tf`와 같은 디렉터리에 `config.yaml`을 만듭니다. 개발 환경과 운영 환경의 인스턴스 유형과 개수를 서로 다르게 설정합니다.
 
 ```yaml
 environments:
@@ -25,7 +25,7 @@ environments:
 
 ## Terraform에서 불러오기
 
-`file()`로 파일 내용을 읽고 `yamldecode()`로 Terraform 값으로 변환합니다. `path.module`을 기준으로 경로를 지정하면 모듈을 호출하는 위치가 바뀌어도 같은 파일을 읽습니다.
+`file()`로 파일 내용을 읽고 `yamldecode()`로 Terraform 값으로 변환합니다. `path.module`을 기준으로 경로를 지정하면 어디서 모듈을 호출하든 같은 파일을 읽습니다.
 
 ```terraform
 variable "environment" {

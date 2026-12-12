@@ -8,7 +8,7 @@ tags: [kubernetes, kubeadm, kubelet, kubectl, pod-cidr, ubuntu]
 
 > 이 시리즈의 호스트명과 접속 주소는 예시 값이다. 명령을 실행할 때는 실습 환경에 맞게 바꿔야 한다.
 
-[2편](/posts/kubeadm-02-containerd/)에서 containerd 설치와 systemd cgroup 설정을 마쳤다. 이번에는 Kubernetes 패키지를 설치하고 `lab-cp01`의 Control Plane을 초기화했다. Pod 네트워크 대역을 지정한 초기화까지 완료했으며, 현재 노드에는 `10.244.0.0/24`가 할당되어 있다. CNI 설치 전이므로 노드 상태는 `NotReady`다.
+[2편](/posts/kubeadm-02-containerd/)에서 containerd 설치와 systemd cgroup 설정을 마쳤다. 이번에는 Kubernetes 패키지를 설치하고 `lab-cp01`의 Control Plane을 초기화했다. Pod 네트워크 대역을 지정해 다시 초기화했고 현재 노드에는 `10.244.0.0/24`가 할당되어 있다. CNI 설치 전이므로 노드 상태는 `NotReady`다.
 
 진행 순서는 공식 [kubeadm 설치 문서](https://kubernetes.io/ko/docs/setup/production-environment/tools/kubeadm/install-kubeadm/)와 [클러스터 생성 문서](https://kubernetes.io/ko/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm/)를 기준으로 삼았다.[^install-guide][^cluster-guide]
 
@@ -50,11 +50,11 @@ kubeadm set on hold.
 kubectl set on hold.
 ```
 
-설치 후 출력된 QEMU 관련 문구는 오래된 하이퍼바이저 바이너리를 사용하는 VM 게스트가 없다는 점검 안내였다. 이후 초기화 로그와 노드 조회에서 Kubernetes 및 kubelet 버전 `v1.37.3`을 확인했다. kubectl 클라이언트의 정확한 버전 출력은 따로 남아 있지 않다.
+설치 후 QEMU 점검 결과가 나왔다. 오래된 하이퍼바이저 바이너리를 사용하는 VM 게스트가 없다는 안내였다. 이후 초기화 로그와 노드 조회에서 Kubernetes 및 kubelet 버전 `v1.37.3`을 확인했다. kubectl 클라이언트의 정확한 버전 출력은 따로 남아 있지 않다.
 
 ## 3. 초기화 전 kubectl 조회와 관리자 권한 오류
 
-초기화 전 `kubectl cluster-info`를 실행했을 때 `localhost:8080` 연결 거부가 발생했다. kubectl 설치만으로 API 서버가 생성되지는 않으며, 이때는 접속할 클러스터의 kubeconfig도 아직 준비되지 않은 단계였다.
+초기화 전 `kubectl cluster-info`를 실행했을 때 `localhost:8080` 연결 거부가 발생했다. kubectl 설치만으로 API 서버가 생성되지는 않는다. 이때는 접속할 클러스터의 kubeconfig도 아직 준비되지 않았다.
 
 처음 실행한 `kubeadm init`은 관리자 권한 검사에서 중단됐다.
 
@@ -78,14 +78,14 @@ sudo cp -i /etc/kubernetes/admin.conf "$HOME/.kube/config"
 sudo chown "$(id -u):$(id -g)" "$HOME/.kube/config"
 ```
 
-관리자 접속 정보가 담긴 kubeconfig를 사용자 홈에 복사한 것으로, 이후 kubectl은 sudo 없이 실행했다. Linux의 일반 사용자 계정으로 실행하더라도 이 kubeconfig를 사용하면 클러스터에는 관리자 권한으로 접속한다.
+관리자 접속 정보가 담긴 kubeconfig를 사용자 홈에 복사했다. 이후 kubectl은 sudo 없이 실행했다. Linux의 일반 사용자 계정으로 실행하더라도 이 kubeconfig를 사용하면 클러스터에는 관리자 권한으로 접속한다.
 
 ```bash
 kubectl cluster-info
 kubectl get nodes
 ```
 
-API 서버 주소 `https://192.0.2.10:6443`으로 연결됐고, 노드는 `NotReady`로 표시됐다. `cluster-info`의 CoreDNS 서비스 주소 출력만으로 CoreDNS Pod가 정상 실행 중이라고 판단하지는 않았다.
+API 서버 주소 `https://192.0.2.10:6443`으로 연결됐고 노드는 `NotReady`로 표시됐다. `cluster-info`의 CoreDNS 서비스 주소 출력만으로 CoreDNS Pod가 정상 실행 중이라고 판단하지는 않았다.
 
 ## 5. NotReady 원인과 Pod 대역 확인
 
@@ -93,7 +93,7 @@ API 서버 주소 `https://192.0.2.10:6443`으로 연결됐고, 노드는 `NotRe
 kubectl describe node lab-cp01
 ```
 
-`Ready` 조건의 값은 `False`였고, 다음 메시지가 나왔다.
+`Ready` 조건의 값은 `False`였고 다음 메시지가 나왔다.
 
 ```text
 container runtime network not ready: NetworkReady=false
@@ -139,13 +139,13 @@ sudo kubeadm init --pod-network-cidr=10.244.0.0/16
 Your Kubernetes control-plane has initialized successfully!
 ```
 
-로그에는 새 인증서 생성, kubeconfig 작성, Control Plane 구성요소의 정상 응답, CoreDNS 및 kube-proxy 리소스 적용이 기록됐다. 앞선 클러스터를 정리한 명령과 과정은 기록에 남아 있지 않다. 위 명령은 성공 로그의 기록이며, 이미 초기화된 클러스터에 그대로 반복 실행하는 절차로 사용하지 않는다.
+로그에는 새 인증서 생성, kubeconfig 작성, Control Plane 구성요소의 정상 응답, CoreDNS 및 kube-proxy 리소스 적용이 기록됐다. 앞선 클러스터를 정리한 명령과 과정은 기록에 남아 있지 않다. 위 명령은 성공 로그에서 옮겼다. 이미 초기화된 클러스터에 이 명령을 그대로 반복 실행하지 않는다.
 
 새로 생성된 인증 정보를 사용하도록 4절의 kubeconfig 복사 명령을 다시 실행했다. 기존 `$HOME/.kube/config`를 덮어쓸지 묻는 질문에 `y`를 입력한 것을 확인했다.
 
 ## 7. Pod CIDR 할당과 최종 노드 상태
 
-Pod 대역 조회 결과는 다음과 같았다.
+Pod 대역을 다시 조회했다.
 
 ```text
 NAME       POD-CIDR
@@ -154,7 +154,7 @@ lab-cp01   10.244.0.0/24
 
 클러스터 전체 대역인 `10.244.0.0/16` 안에서 이 노드가 사용할 `/24` 대역이 할당됐다.
 
-확인 도중 안내받은 custom-columns 명령의 STATUS 항목에 `.status.conditions[-1].type`을 사용해 `Ready`가 출력됐다. 이는 조건의 이름을 보여주는 값이었다. 실제 정상 여부를 나타내는 값으로 해석하지 않고, `kubectl get nodes`로 상태를 확인했다.
+확인 도중 안내받은 custom-columns 명령에서 STATUS 항목에 `.status.conditions[-1].type`을 쓰니 `Ready`가 출력됐다. 여기서 `Ready`는 조건의 이름이다. 이 값으로 노드의 정상 여부를 판단하지 않고 `kubectl get nodes`로 실제 상태를 확인했다.
 
 ```bash
 kubectl get nodes
