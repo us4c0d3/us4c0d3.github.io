@@ -1,0 +1,21 @@
+---
+layout: default
+title: 글 목록
+permalink: /archive/
+---
+{% include published.html %}
+{% assign tags = articles | map: "tags" | compact | uniq | sort %}
+<section class="archive">
+  <h1>글 목록</h1>
+  <nav class="tags" aria-label="태그별 보기">
+    <a href="#all">전체</a>
+    {% for item in tags %}<a href="#{{ item | slugify }}">#{{ item | escape }}</a>{% endfor %}
+  </nav>
+  {% for post in articles %}
+    <article data-tags="{% for tag in post.tags %}{{ tag | slugify }} {% endfor %}">
+      {% if post.date and post.date != site.time %}<time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y. %m. %d" }}</time>{% endif %}
+      <h2><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h2>
+      <p>{{ post.description | escape }}</p>
+    </article>
+  {% endfor %}
+</section>

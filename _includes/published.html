@@ -1,0 +1,1 @@
+{% assign articles = site.articles | where_exp: "a", "a.type" | where_exp: "a", "a.type != empty" | where_exp: "a", "a.status != 'draft'" | sort: "date", "first" | reverse %}

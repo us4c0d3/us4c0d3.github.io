@@ -1,0 +1,101 @@
+:root {
+  --paper: #fff;
+  --ink: #172136;
+  --body: #394860;
+  --muted: #62718a;
+  --rule: #e3e8f0;
+  --accent: #2c5adb;
+  --tint: #eff4ff;
+  --chip: #f3f5f9;
+}
+:root.dark {
+  color-scheme: dark;
+  --paper: #101522;
+  --ink: #eef2ff;
+  --body: #ccd4e7;
+  --muted: #a5b4cf;
+  --rule: #2c384e;
+  --accent: #93b6ff;
+  --tint: #1e2e50;
+  --chip: #202a3e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.78 -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans CJK KR", sans-serif;
+  letter-spacing: -.02em;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+a { color: inherit; text-decoration: none; }
+a:hover, .prose a { color: var(--accent); }
+.prose a { text-decoration: underline; }
+button { background: none; border: 0; padding: 0; color: inherit; cursor: pointer; }
+.wrap { width: min(1080px, 90%); margin-inline: auto; }
+.top { border-bottom: 1px solid var(--rule); }
+.top nav, .top a, .brand, .hero, .meta, #toc strong, .tags { display: flex; align-items: center; }
+.top nav { height: 74px; gap: 26px; font-size: 15px; font-weight: 600; }
+.brand { gap: 10px; margin-right: auto; font: bold 22px Hack, monospace; letter-spacing: -1.2px; }
+#theme { display: flex; border-left: 1px solid var(--rule); padding-left: 22px; }
+#theme:hover { color: var(--accent); }
+html:not(.dark) .sun, .dark .moon { display: none; }
+.hero { justify-content: space-between; padding: 36px 0; gap: 20px; border-bottom: 1px solid var(--rule); }
+.hero img { width: 29%; height: auto; margin-right: 2%; }
+.meta { gap: 16px; flex-wrap: wrap; }
+.meta span {
+  color: var(--accent);
+  background: var(--tint);
+  font: 600 13px/1.5 system-ui, sans-serif;
+  letter-spacing: 0;
+  padding: 5px 11px;
+  border-radius: 7px;
+}
+time { color: var(--muted); font: 13px Hack, monospace; }
+h1,h2,h3 { line-height: 1.4; letter-spacing: -.045em; color: var(--ink); }
+h1 { text-wrap: balance; margin: 16px 0 12px; font-size: clamp(30px, 3.4vw, 44px); }
+.hero p, .archive p { color: var(--muted); margin: 0; font-size: 17px; }
+.columns { display: grid; grid-template-columns: minmax(0,1fr) 235px; gap: 70px; padding: 44px 0; }
+.prose { color: var(--body); font-size: 17px; line-height: 1.9; }
+.prose h2, .prose h1 { margin: 44px 0 14px; font-size: 26px; scroll-margin-top: 32px; }
+.prose > :first-child { margin-top: 0; }
+.prose p { margin: 0 0 18px; }
+.prose img { max-width: 100%; }
+.prose table { display: block; overflow-x: auto; border-collapse: collapse; }
+.prose :is(th,td) { padding: 6px 12px; border: 1px solid var(--rule); }
+aside { position: sticky; top: 38px; align-self: start; font-size: 14px; }
+#toc { margin-bottom: 24px; }
+#toc strong { gap: 8px; font-size: 16px; margin-bottom: 14px; }
+#toc a {
+  padding: 6px 0 6px 16px;
+  display: block;
+  color: var(--muted);
+  border-left: 2px solid var(--rule);
+}
+#toc a:hover, #toc a[aria-current] { color: var(--accent); border-color: currentColor; }
+#toc a[aria-current] { font-weight: 600; }
+.tags { flex-wrap: wrap; gap: 7px; }
+.tags a { background: var(--chip); color: var(--muted); border-radius: 6px; font-size: 13px; padding: 3px 9px; }
+.tags a:hover, .tags a[aria-current] { color: var(--accent); background: var(--tint); }
+.archive { padding: 44px 0; }
+.archive article { margin-top: 32px; border-top: 1px solid var(--rule); padding-top: 24px; }
+.archive h2 { margin: 6px 0; }
+footer { padding: 24px 0; border-top: 1px solid var(--rule); color: var(--muted); font-size: 14px; }
+@media (max-width: 960px) {
+  .columns { display: block; }
+  #toc { display: none; }
+  aside { position: static; }
+  .hero img { margin: 0; }
+}
+@media (max-width: 680px) {
+  .top nav { gap: 16px; height: 62px; font-size: 14px; }
+  #theme { padding-left: 16px; }
+  .brand { font-size: 19px; gap: 7px; }
+  .brand img { width: 28px; height: 28px; }
+  .hero { padding: 32px 0; }
+  .hero img { display: none; }
+  .hero p, .prose { font-size: 16px; }
+  .columns { padding: 30px 0; }
+  .prose h2 { font-size: 22px; }
+}

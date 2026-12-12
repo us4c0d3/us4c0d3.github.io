@@ -1,0 +1,34 @@
+title: us4c0d3
+description: 인프라와 플랫폼 엔지니어링을 기록하는 기술 블로그
+url: https://us4c0d3.github.io
+baseurl: ""
+lang: ko
+timezone: Asia/Seoul
+markdown: kramdown
+highlighter: rouge
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+  syntax_highlighter_opts:
+    block:
+      line_numbers: false
+strict_front_matter: true
+collections:
+  articles:
+    output: true
+    permalink: /posts/:path/
+defaults:
+  - scope:
+      path: ""
+      type: articles
+    values:
+      layout: post
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - vendor
+  - _articles/index.md
+  - _articles/log.md
+  - "_articles/**/index.md"
+  - "_articles/**/log.md"

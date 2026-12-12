@@ -1,0 +1,26 @@
+{% assign post = include.post %}
+<article>
+  <header class="hero">
+    <div>
+      <div class="meta">
+        {% if post.type %}<span>{{ post.type | escape }}</span>{% endif %}
+        {% if post.date and post.date != site.time %}<time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y. %m. %d" }}</time>{% endif %}
+        {% if post.status == "deprecated" %}<span>이전 문서</span>{% endif %}
+      </div>
+      <h1>{{ post.title | escape }}</h1>
+      {% if post.description %}<p>{{ post.description | escape }}</p>{% endif %}
+    </div>
+    {% if post.image %}<img src="{{ post.image | relative_url }}" alt="" width="310" height="190">{% endif %}
+  </header>
+  <div class="columns">
+    <div class="prose">{{ include.body }}</div>
+    <aside>
+      <nav id="toc" aria-label="이 글의 목차" hidden>
+        <strong><svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 4h.1M6 4h10M2 9h.1M6 9h10M2 14h.1M6 14h10"/></svg>목차</strong>
+      </nav>
+      {% if post.tags.size > 0 %}
+        <div class="tags">{% for tag in post.tags %}<a href="{{ '/archive/' | relative_url }}#{{ tag | slugify }}">#{{ tag | escape }}</a>{% endfor %}</div>
+      {% endif %}
+    </aside>
+  </div>
+</article>
