@@ -2,6 +2,7 @@
 type: Kubernetes
 title: "kubeadm 설치 실습 2편: containerd 설치와 systemd cgroup 설정"
 description: "IPv4 포워딩을 켜고 containerd 2.4.3과 runc, CNI 플러그인을 설치했다. systemd cgroup 설정 후 서비스가 active로 돌아왔다."
+date: 2026-12-08 10:32 +0900
 status: stable
 tags: [kubeadm, kubernetes, containerd, runc, cni, ubuntu]
 ---
@@ -24,7 +25,7 @@ EOF_CONFIG
 sudo sysctl --system
 ```
 
-설정값을 다시 조회했다.
+10:32에 IPv4 포워딩 설정을 다시 조회했다.
 
 ```bash
 sysctl net.ipv4.ip_forward
@@ -88,6 +89,8 @@ sudo tar Cxzvf /opt/cni/bin cni.tgz
 출력에서 `bridge`, `loopback`, `host-local`, `portmap` 등 플러그인 파일이 풀리는 것을 확인했다. 이 파일들은 컨테이너 네트워크 구성에 사용하는 기본 도구들이다. 이 단계에서는 CNI를 선택하기 전이었다. 이후 [4편](/posts/kubeadm-04-cilium/)에서 Cilium을 설치했다.
 
 ## 5. 설치 결과 확인
+
+15:55에 containerd와 runc의 버전을 확인했다. 이때 containerd 서비스는 `active` 상태였다.
 
 ```bash
 containerd --version

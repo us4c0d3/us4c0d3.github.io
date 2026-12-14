@@ -2,6 +2,7 @@
 type: Kubernetes
 title: "kubeadm 설치 실습 3편: Kubernetes 패키지 설치와 클러스터 초기화"
 description: "Kubernetes v1.37.3을 초기화하고 노드에 Pod CIDR이 할당된 뒤에도 CNI 구성 전에는 NotReady인 이유를 확인했다."
+date: 2026-12-08 21:07:19 +0900
 status: stable
 tags: [kubernetes, kubeadm, kubelet, kubectl, pod-cidr, ubuntu]
 ---
@@ -62,7 +63,7 @@ kubectl set on hold.
 [ERROR IsPrivilegedUser]: user is not running as root
 ```
 
-이후 `sudo kubeadm init`으로 실행해 Control Plane 초기화에 성공했다. 로그에서 API 서버, 컨트롤러 매니저, 스케줄러의 정상 응답과 다음 메시지를 확인했다.
+이후 `sudo kubeadm init`으로 초기화를 다시 실행했다. 노드의 `CreationTimestamp`를 한국 시간으로 환산하면 21:07:19에 `lab-cp01`이 생성됐다. 21:08에 캡처한 화면에는 API 서버, 컨트롤러 매니저, 스케줄러의 정상 응답과 함께 초기화 성공 메시지가 나왔다.
 
 ```text
 Your Kubernetes control-plane has initialized successfully!
@@ -93,7 +94,7 @@ API 서버 주소 `https://192.0.2.10:6443`으로 연결됐고 노드는 `NotRea
 kubectl describe node lab-cp01
 ```
 
-`Ready` 조건의 값은 `False`였고 다음 메시지가 나왔다.
+`Ready` 조건의 마지막 하트비트 시각은 21:11:40이었다. 이때 상태는 `False`였고 CNI가 아직 초기화되지 않았다는 메시지가 나왔다.
 
 ```text
 container runtime network not ready: NetworkReady=false
@@ -101,7 +102,7 @@ reason:NetworkPluginNotReady
 message:Network plugin returns error: cni plugin not initialized
 ```
 
-메모리·디스크·PID 부족 조건은 모두 `False`였다. 런타임 버전은 `containerd://2.4.3`, kubelet 버전은 `v1.37.3`으로 확인됐다. 이 시점의 OS 표시는 Ubuntu 24.04.5 LTS, 커널은 `6.8.0-117-generic`이었다.
+노드의 Lease는 21:14:45에 갱신됐다. 메모리·디스크·PID 부족 조건은 모두 `False`였다. 런타임 버전은 `containerd://2.4.3`, kubelet 버전은 `v1.37.3`으로 확인됐다. 이 시점의 OS 표시는 Ubuntu 24.04.5 LTS, 커널은 `6.8.0-117-generic`이었다.
 
 CNI 실행 파일 설치에 이어 실제 Pod 네트워크 구성이 필요했다. Flannel을 후보로 검토하면서 노드의 Pod CIDR과 kubeadm 설정을 조회했다.
 

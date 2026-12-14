@@ -2,8 +2,9 @@
 type: Kubernetes
 title: "kubeadm 설치 실습 6편: 로컬 kubeconfig 연결과 FIP 인증서 SAN 추가"
 description: "API 서버 인증서 SAN에 FIP를 추가했다. 로컬에서 Ready 노드를 조회하고 포트 포워딩으로 nginx의 HTTP 200 응답을 받았다."
+date: 2026-12-09 16:30:02 +0900
 status: stable
-tags: [kubernetes, kubeconfig, certificates, san, floating-ip, port-forward]
+tags: [kubernetes, kubeadm, kubeconfig, certificates, san, floating-ip, port-forward]
 ---
 
 > 이 시리즈의 호스트명과 접속 주소는 예시 값이다. 명령을 실행할 때는 실습 환경에 맞게 바꿔야 한다.
@@ -25,7 +26,7 @@ kubectl --kubeconfig ~/.kube/k8s-demo.yaml get nodes
 
 ## 2. 사설 IP 접속 시간 초과
 
-kubeconfig에는 VM의 사설 IP `192.0.2.10:6443`이 들어 있었다. kubectl이 파일을 읽는 데는 문제가 없었다. 해당 주소로 TCP 연결을 시도할 때 시간 초과가 발생했다.
+kubeconfig에는 VM의 사설 IP `192.0.2.10:6443`이 들어 있었다. kubectl이 파일을 읽는 데는 문제가 없었다. 이 주소로 접속할 때 16:30:02에 첫 시간 초과 오류가 났다. 재시도한 로그에도 16:30:57부터 16:32:57까지 같은 오류가 다섯 번 남았다.
 
 ```text
 kubectl --kubeconfig ~/.kube/k8s-demo.yaml get nodes
@@ -69,7 +70,7 @@ API 서버 접근은 필요한 관리용 출발지로 제한한다.
 server: https://203.0.113.10:6443
 ```
 
-이번에는 TCP 연결 이후 TLS 인증서 검증에서 실패했다.
+16:53:27에 FIP로 접속했을 때는 TCP 연결이 됐다. 이어서 TLS 인증서 검증에서 오류가 났다.
 
 ```text
 kubectl --kubeconfig ~/.kube/k8s-demo.yaml get nodes
@@ -187,7 +188,7 @@ curl -i "http://localhost:8080"
 HTTP/1.1 200 OK
 ```
 
-HTML 제목은 `Welcome to nginx!`였다.
+22:39:27에 로컬에서 HTTP 200 응답을 받았다. 응답의 `Date` 헤더에 찍힌 13:39:27 GMT를 한국 시간으로 바꾸면 Mac 화면에 표시된 시각과 일치한다. HTML 제목은 `Welcome to nginx!`였다.
 
 `port-forward svc/nginx`는 Service가 선택하는 Pod를 찾아 API 서버를 통한 포트 포워딩 연결을 만든다. 로컬 PC에서 ClusterIP로 직접 접근하는 경로가 생기지는 않는다. 이 명령이 실행되는 동안 로컬 8080 포트로 접근한다.
 

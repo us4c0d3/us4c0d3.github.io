@@ -3,6 +3,7 @@ type: Kubernetes
 title: "Kubespray 설치 실습 1편: Mac에서 Rocky Linux 노드 네 대에 Ansible 연결하기"
 description: "인벤토리 경로를 바로잡고 Rocky Linux 8 노드 네 대에 Python 3.12를 설치했다. Ansible ping 결과에서 각 노드가 실제로 사용한 Python 경로를 확인했다."
 date: 2026-12-14
+practice_from: 2026-12-11
 status: stable
 tags: [kubespray, ansible, homelab, rocky-linux, python]
 ---
@@ -85,9 +86,9 @@ ansible -i inventory.ini all -m ping
 
 인벤토리 경로를 고치고 나니 이번에는 노드에 Python이 없다는 오류가 났다. Ansible의 `raw` 모듈을 쓰면 원격 노드에 Python이 없어도 셸 명령을 실행할 수 있다. 이 모듈로 `dnf install -y python3`를 실행했다.
 
-이때 확인한 Python은 3.6.8이었다. Mac에 설치한 ansible-core 2.21의 원격 노드 지원 범위보다 낮은 버전이다. 당시 ping 실패 로그가 남아 있지 않아 버전 차이가 직접 원인이었는지는 확인하지 못했다.
+12월 12일에 워커에서 직접 확인한 Python 버전은 3.6.8이었다. Mac에 설치한 ansible-core 2.21의 원격 노드 지원 범위보다 낮은 버전이다. 당시 ping 실패 로그가 남아 있지 않아 버전 차이가 직접 원인이었는지는 확인하지 못했다.
 
-네 노드에 Python 3.12를 설치한 뒤 다시 `ping`을 실행했다. 한 번 더 `No inventory was parsed` 경고가 떴다. Ansible이 찾은 경로는 `inventory/inventory.ini`였다. 인벤토리를 둔 `cluster` 디렉터리가 경로에서 빠져 있었다.
+12월 14일에는 네 노드에 Python 3.12를 설치한 뒤 다시 `ping`을 실행했다. 한 번 더 `No inventory was parsed` 경고가 떴다. Ansible이 찾은 경로는 `inventory/inventory.ini`였다. 인벤토리를 둔 `cluster` 디렉터리가 경로에서 빠져 있었다.
 
 인벤토리를 제대로 읽은 실행에서는 네 대 모두 `SUCCESS`와 `pong`을 반환했다. 아래는 `node1`의 출력이다.
 

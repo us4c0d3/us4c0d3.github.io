@@ -2,6 +2,7 @@
 type: Kubernetes
 title: "kubeadm 설치 실습 4편: Cilium 설치와 단일 노드 스케줄링 설정"
 description: "Cilium 1.20.5 설치 후 단일 노드의 스케줄링 제한을 해제했다. 통신 테스트 79개가 성공했고 59개가 생략됐다."
+date: 2026-12-09
 status: stable
 tags: [kubernetes, kubeadm, cilium, cni, taint, single-node]
 ---
@@ -119,7 +120,7 @@ $ cilium connectivity test
 ✅ [cilium-test-1] All 79 tests (306 actions) successful, 59 tests skipped, 1 scenarios skipped.
 ```
 
-실행된 79개 테스트(306 actions)는 모두 성공했다. 생략된 59개 테스트와 1개 시나리오는 성공한 테스트와 구분한다. 로그에는 monitor aggregation 때문에 일부 flow 검증을 건너뛰고 Cilium이 없는 노드가 필요한 테스트도 생략한다는 안내가 있다. 생략한 항목의 전체 목록은 따로 나오지 않았다.
+12월 9일에 다시 실행한 테스트 79개(306 actions)는 모두 성공했다. 출력에는 실행 시각이 남아 있지 않다. 생략된 59개 테스트와 1개 시나리오는 성공한 테스트와 구분한다. 로그에는 monitor aggregation 때문에 일부 flow 검증을 건너뛰고 Cilium이 없는 노드가 필요한 테스트도 생략한다는 안내가 있다. 생략한 항목의 전체 목록은 따로 나오지 않았다.
 
 ## 후속 확인
 

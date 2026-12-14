@@ -4,7 +4,7 @@
     <div>
       <div class="meta">
         {% if post.type %}<span>{{ post.type | escape }}</span>{% endif %}
-        {% if post.date and post.date != site.time %}<time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y. %m. %d" }}</time>{% endif %}
+        {% include article-date.html post=post %}
         {% if post.status == "deprecated" %}<span>이전 문서</span>{% endif %}
       </div>
       <h1>{{ post.title | escape }}</h1>

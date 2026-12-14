@@ -1,1 +1,5 @@
-{% assign articles = site.articles | where_exp: "a", "a.type" | where_exp: "a", "a.type != empty" | where_exp: "a", "a.status != 'draft'" | sort: "date", "first" | reverse %}
+{% assign published = site.articles | where_exp: "a", "a.type" | where_exp: "a", "a.type != empty" | where_exp: "a", "a.status != 'draft'" %}
+{% comment %}Jekyll assigns site.time to collection documents without a date.{% endcomment %}
+{% assign dated = published | where_exp: "a", "a.date != site.time" | sort: "date", "first" | reverse %}
+{% assign undated = published | where_exp: "a", "a.date == site.time" | sort: "path" | reverse %}
+{% assign articles = dated | concat: undated %}

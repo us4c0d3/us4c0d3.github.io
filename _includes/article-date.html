@@ -1,0 +1,11 @@
+{%- assign stamp = include.post.date -%}
+{%- if stamp and stamp != site.time -%}
+  {%- assign clock = stamp | date: "%H:%M:%S" -%}
+  {%- if include.post.practice_from -%}
+    <div><time datetime="{{ include.post.practice_from | date: '%Y-%m-%d' }}">{{ include.post.practice_from | date: "%Y. %m. %d" }}</time> ~ <time datetime="{{ stamp | date: '%Y-%m-%d' }}">{{ stamp | date: "%Y. %m. %d" }}</time></div>
+  {%- elsif clock == "00:00:00" -%}
+    <time datetime="{{ stamp | date: '%Y-%m-%d' }}">{{ stamp | date: "%Y. %m. %d" }}</time>
+  {%- else -%}
+    <time datetime="{{ stamp | date_to_xmlschema }}">{{ stamp | date: "%Y. %m. %d %H:%M" }} KST</time>
+  {%- endif -%}
+{%- endif -%}

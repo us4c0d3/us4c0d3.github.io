@@ -2,7 +2,7 @@
 type: Kubernetes
 title: "Kubespray 설치 실습 2편: Rocky Linux 8에서 swapoff부터 containerd까지"
 description: "스왑 해제 중 발생한 OOM과 Python 3.12의 SELinux 바인딩 문제를 확인했다. 네 노드 모두 ctr 실행에 필요한 glibc 버전을 찾지 못해 Rocky 8 실습을 중단했다."
-date: 2026-12-14
+date: 2026-12-14 03:00:50 +0900
 status: stable
 tags: [kubespray, homelab, rocky-linux, ansible, tailscale, selinux, containerd]
 ---
@@ -63,7 +63,7 @@ node1 kernel: swapoff invoked oom-killer: gfp_mask=0x6200ca(GFP_HIGHUSER_MOVABLE
 
 재시도 중 커널이 스왑 페이지를 해당 cgroup의 메모리 사용량에 반영하다가 한도에 걸렸다. 이때 OOM으로 종료된 프로세스는 `ocid.service` 소속 Python 3.6이었다. Ansible이 사용한 Python 3.12와는 별개였다.
 
-이후 `free -h`에서 스왑 용량이 0B로 바뀐 것을 확인했다. 활성 스왑 장치도 없었다. 플레이북을 다시 실행하니 `Disable swap`을 통과했다.
+이후 `free -h`에서 스왑 용량이 0B로 바뀐 것을 확인했다. 활성 스왑 장치도 없었다. 03:00:50에 기록된 플레이북 실행 요약을 보니 `Disable swap`을 통과하고 다음 단계까지 진행했다.
 
 ## 4. 같은 노드에서 Python에 따라 달라진 import 결과
 
@@ -95,7 +95,7 @@ RPM에 들어 있는 바인딩은 Python 3.6용이었다. [1편](/posts/kubespra
 
 Python 3.12용 바인딩을 직접 빌드하는 방안은 보류했다. 이번 실습에서는 기존 SELinux 정책을 확인하는 임시 도구를 썼다. 네 노드 모두 로드된 정책이 `targeted`였고 현재 모드와 설정 파일의 모드가 모두 `enforcing`이었다.
 
-각 노드의 사전 점검 결과는 `ok=6 changed=0 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0`이었다. 마지막 줄에 점검 범위가 적혀 있었다.
+03:41:28에 기록된 사전 점검 결과는 네 노드 모두 `ok=6 changed=0 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0`이었다. 마지막 줄에 점검 범위가 적혀 있었다.
 
 ```text
 Inspection only. No cluster installation performed.
@@ -103,7 +103,7 @@ Inspection only. No cluster installation performed.
 
 ## 5. 네 노드 모두 ctr 실행에 실패했다
 
-설치를 재개하니 containerd 디렉터리를 만드는 작업까지 진행했다. 다음으로 [기본 런타임 명세를 생성하는 작업](https://github.com/kubernetes-sigs/kubespray/blob/227e7acd37301ff49fc7ce95ea8d1f3ab6248668/roles/container-engine/containerd/tasks/main.yml#L46-L54)에서 아래 명령이 네 대 모두 종료 코드 1을 반환했다.
+03:47:19에 기록된 설치 로그를 보면 네 노드 모두 containerd 디렉터리를 만드는 작업까지 진행했다. 다음으로 [기본 런타임 명세를 생성하는 작업](https://github.com/kubernetes-sigs/kubespray/blob/227e7acd37301ff49fc7ce95ea8d1f3ab6248668/roles/container-engine/containerd/tasks/main.yml#L46-L54)에서 아래 명령이 네 대 모두 종료 코드 1을 반환했다.
 
 ```bash
 /usr/local/bin/ctr oci spec

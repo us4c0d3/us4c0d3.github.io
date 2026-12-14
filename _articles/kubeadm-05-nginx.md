@@ -2,6 +2,7 @@
 type: Kubernetes
 title: "kubeadm 설치 실습 5편: nginx Pod 배포와 VM에서 HTTP 접속 확인"
 description: "VM에서 nginx Pod IP와 Service의 ClusterIP로 각각 요청해 HTTP 200을 확인했다."
+date: 2026-12-09 15:55:50 +0900
 status: stable
 tags: [kubernetes, nginx, pod, curl, kubeadm]
 ---
@@ -54,7 +55,7 @@ POD_IP=$(kubectl get pod nginx -o jsonpath='{.status.podIP}')
 curl -i "http://${POD_IP}"
 ```
 
-응답에서 `HTTP/1.1 200 OK`와 기본 페이지 제목 `Welcome to nginx!`를 확인했다.
+Pod IP로 보낸 요청에 `HTTP/1.1 200 OK`가 돌아왔다. 응답의 `Date` 헤더에 찍힌 06:55:50 GMT는 한국 시간으로 15:55:50이다. 기본 페이지 제목은 `Welcome to nginx!`였다.
 
 ## 4. ClusterIP Service 생성
 
@@ -96,6 +97,6 @@ SVC_IP=$(kubectl get svc nginx -o jsonpath='{.spec.clusterIP}')
 curl -i "http://${SVC_IP}"
 ```
 
-Service로 요청했을 때도 `HTTP/1.1 200 OK`와 nginx 기본 페이지를 받았다. 두 요청 모두 클러스터 노드 안에서 보냈다. [6편](/posts/kubeadm-06-kubeconfig/)에서는 로컬 PC에서 API 서버에 연결하고 포트 포워딩으로 nginx에 접속한다.
+16:07:03(07:07:03 GMT)에는 Service를 통해서도 `HTTP/1.1 200 OK`와 nginx 기본 페이지를 받았다. 두 요청 모두 클러스터 노드 안에서 보냈다. [6편](/posts/kubeadm-06-kubeconfig/)에서는 로컬 PC에서 API 서버에 연결하고 포트 포워딩으로 nginx에 접속한다.
 
 [← 4편](/posts/kubeadm-04-cilium/) · [시리즈 목록](/archive/#kubeadm) · [6편 →](/posts/kubeadm-06-kubeconfig/)
